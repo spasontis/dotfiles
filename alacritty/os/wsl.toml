@@ -5,5 +5,7 @@ bindings = [
   { key = "C", mods = "Control|Shift", action = "None" },
   { key = "V", mods = "Control|Shift", action = "None" },
   { key = 46, mods = "Control|Shift", action = "Copy" },
-  { key = 47, mods = "Control|Shift", action = "Paste" }
+  { key = 47, mods = "Control|Shift", action = "Paste" },
+  # Вставка без Shift, как в linux.toml (решение 28.11.2026).
+  { key = 47, mods = "Control", action = "Paste" }
 ]

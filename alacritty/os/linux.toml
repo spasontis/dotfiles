@@ -4,5 +4,12 @@ bindings = [
   { key = "V", mods = "Control|Shift", action = "Paste" },
   # RU-раскладка (ЙЦУКЕН): физические C/V печатают С/М — дубли, как в tmux.conf
   { key = "С", mods = "Control|Shift", action = "Copy" },
-  { key = "М", mods = "Control|Shift", action = "Paste" }
+  { key = "М", mods = "Control|Shift", action = "Paste" },
+  # Вставка без Shift (решение 28.11.2026): Ctrl+V вставляет системный буфер.
+  # Копирование — выделением мышью: в обычных панелях tmux копирует по концу
+  # перетаскивания (copy-pipe → wl-copy), в панели Claude — сам Claude через
+  # OSC 52. Ctrl+C не трогается — это «стоп». ВНИМАНИЕ: вставка картинки в
+  # Claude по Ctrl+V перестаёт работать, картинка — файлом.
+  { key = "V", mods = "Control", action = "Paste" },
+  { key = "М", mods = "Control", action = "Paste" }
 ]
