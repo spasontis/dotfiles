@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Шаблон: HOME_DIR заменяется установкой (README, «xlsx без карантина»). -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dotfiles.xlsx-unquarantine</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>HOME_DIR/Applications/XlsxUnquarantine.app/Contents/MacOS/applet</string>
+    </array>
+    <key>WatchPaths</key>
+    <array>
+        <string>HOME_DIR/Downloads</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

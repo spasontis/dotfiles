@@ -10,6 +10,7 @@ Personal configuration files for development environment.
 | Alacritty | `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` (macOS/Linux/WSL) / `%APPDATA%\alacritty\alacritty.toml` (Windows) |
 | zsh | `shell/zshrc` | `~/.zshrc` |
 | zsh, every shell incl. SSH commands | `shell/zshenv` | `~/.zshenv` |
+| macOS: .xlsx downloads without quarantine | `macos/xlsx-unquarantine.*` | `~/Library/LaunchAgents/dotfiles.xlsx-unquarantine.plist`, `~/Applications/XlsxUnquarantine.app` |
 
 ## Layout
 
@@ -378,3 +379,39 @@ Checked 23.09.2026 against 2.1.280: `ghbdtn? rfr ltkf&` became `привет, к
 untouched; an empty input was silent; a two-line input was refused and kept.
 Both scripts share `tmux/claude-input-box.sh`, which is where the frame is
 found and the layout of the input line written down.
+
+## .xlsx downloads without quarantine (macOS)
+
+The browser marks every download with `com.apple.quarantine`, and macOS then
+shows "Apple could not verify … is free of malware" on each `.xlsx` (the
+default app for `.xlsx` here is GridCraft — notarized, the dialog appears
+anyway). A launchd agent watches `~/Downloads` and strips the mark from
+`*.xlsx` only: `.xlsx` cannot carry macros, `.xlsm` and every other type keep
+the mark.
+
+A plain `/bin/sh` launched by launchd is not allowed into `~/Downloads`
+(privacy protection: the glob silently matches nothing, exit code 0). So the
+script runs from a tiny AppleScript applet, which gets the "Downloads folder"
+permission. Verified 02.12.2026 on the Mac Studio: a new quarantined `.xlsx`
+in `~/Downloads` lost the mark within seconds, log in
+`~/Library/Logs/xlsx-unquarantine.log`.
+
+Install (macOS only):
+```bash
+mkdir -p ~/Applications
+osacompile -o ~/Applications/XlsxUnquarantine.app ~/dotfiles/macos/xlsx-unquarantine.applescript
+plutil -insert LSUIElement -bool true ~/Applications/XlsxUnquarantine.app/Contents/Info.plist
+plutil -replace CFBundleIdentifier -string dotfiles.xlsx-unquarantine ~/Applications/XlsxUnquarantine.app/Contents/Info.plist
+codesign -f -s - ~/Applications/XlsxUnquarantine.app
+sed "s|HOME_DIR|$HOME|g" ~/dotfiles/macos/xlsx-unquarantine.plist > ~/Library/LaunchAgents/dotfiles.xlsx-unquarantine.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dotfiles.xlsx-unquarantine.plist
+```
+If macOS asks whether XlsxUnquarantine may access the Downloads folder — allow.
+Rebuilding the applet changes its signature, and the permission may be asked again.
+
+Remove:
+```bash
+launchctl bootout gui/$(id -u)/dotfiles.xlsx-unquarantine
+rm ~/Library/LaunchAgents/dotfiles.xlsx-unquarantine.plist
+rm -rf ~/Applications/XlsxUnquarantine.app
+```
