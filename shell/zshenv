@@ -4,3 +4,6 @@
 
 [ -d /opt/homebrew/bin ] && export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+# Keyer на macOS ставится от root в /opt/keyer/bin (keyer README, «Install on
+# macOS»); лаунчеры и скрипты зовут его полным путём, PATH — для ручного вызова.
+[ -d /opt/keyer/bin ] && export PATH="/opt/keyer/bin:$PATH"

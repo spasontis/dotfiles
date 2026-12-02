@@ -28,7 +28,7 @@ fi
 
 if [ "$tool" = Bash ]; then
   trimmed="$(printf '%s' "$cmd" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
-  if printf '%s' "$trimmed" | grep -qE '^((~|\$HOME|/Users/[^/ ]+|/home/[^/ ]+)/\.local/bin/)?keyer open work( --if-closed)?$'; then
+  if printf '%s' "$trimmed" | grep -qE '^(/opt/keyer/bin/|(~|\$HOME|/Users/[^/ ]+|/home/[^/ ]+)/\.local/bin/)?keyer open work( --if-closed)?$'; then
     exit 0
   fi
 fi
