@@ -96,6 +96,21 @@ ln -sf ~/dotfiles/claude/statusline-command.sh ~/.claude/statusline-command.sh
 `bash ~/.claude/statusline-command.sh`. The topic is the `/rename` name, else
 the latest `ai-title` record of the session transcript.
 
+**Claude Code closed-vault guard.** The agent rules, hooks and the session
+transcripts (`~/.claude/projects`, `file-history`, `jobs`, `paste-cache`,
+`history.jsonl`) live in the Keyer vault `work`; with the vault closed those
+links dangle and Claude Code would carry on without rules or hooks. The guard
+sits outside the vault and refuses every prompt and tool call with exit 2
+until the vault is open; the only command it lets through is
+`keyer open work [--if-closed]`. `PROTOCOL_DIR` overrides the checked path for
+a test without closing the vault.
+```bash
+ln -sf ~/dotfiles/claude/vault-guard.sh ~/.claude/vault-guard.sh
+```
+In `~/.claude/settings.json` it is the first hook of `UserPromptSubmit`,
+`SessionStart` and `PreToolUse` (matcher `*`):
+`bash ~/.claude/vault-guard.sh`.
+
 **Alacritty (macOS/Linux/WSL):**
 ```bash
 ln -sf ~/dotfiles/alacritty/alacritty.toml ~/.config/alacritty/alacritty.toml
