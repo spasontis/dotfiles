@@ -83,6 +83,19 @@ in Claude Code inside tmux highlights and opens nothing. The script hands it to
 ln -sf ~/dotfiles/shell/os/wsl-open.sh ~/.local/bin/xdg-open
 ```
 
+**One git-remote-gcrypt call per repository at a time** (macOS and Linux;
+needs `git-remote-gcrypt` and `perl`). gcrypt 1.5 keeps the remote's working
+tree in a single shared ref and deletes it at the end of every fetch and push;
+two overlapping calls make the second push a tree without the older packs.
+gcrypt also always pushes with force, so a fast-forward check in a `pre-push`
+hook holds only while pushes do not overlap. The wrapper takes `flock` on
+`gcrypt.lock` in the repository's git directory, waits up to `GCRYPT_LOCK_WAIT`
+seconds (300 by default), then runs the real gcrypt found further down `PATH`.
+`~/.local/bin` has to come before Homebrew and `/usr/bin` in `PATH`:
+```bash
+ln -sf ~/dotfiles/shell/git-remote-gcrypt.sh ~/.local/bin/git-remote-gcrypt
+```
+
 **Claude Code status line** (two lines: conversation topic, git branch, context used;
 then user@host, path, model; needs `jq`). Inside tmux the topic and context
 move to a header above the pane (`pane-border-format` in `tmux/.tmux.conf`),
