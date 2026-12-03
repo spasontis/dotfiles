@@ -19,6 +19,9 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
 
+# Общие с bash функции оболочки (tmux без аргументов — сессия main).
+[ -f ~/dotfiles/shell/aliases.sh ] && source ~/dotfiles/shell/aliases.sh
+
 # Профиль ОС. Порядок тот же, что в tmux: WSL проверяется до Linux, потому
 # что WSL — тоже Linux и иначе заберёт его ветку.
 case "$(uname -s)" in
