@@ -76,6 +76,16 @@ ln -sf ~/dotfiles/shell/zshrc ~/.zshrc
 ln -sf ~/dotfiles/shell/zshenv ~/.zshenv
 ```
 
+**bash** (`~/.bashrc` is not linked — it stays the distro's file, one line
+is appended):
+```bash
+echo '[ -f ~/dotfiles/shell/aliases.sh ] && . ~/dotfiles/shell/aliases.sh' >> ~/.bashrc
+```
+`shell/aliases.sh` is shared by bash and zsh (zsh sources it from
+`shell/zshrc`). It makes bare `tmux` attach to session `main`, creating it if
+missing, instead of starting a new unnamed session on every launch; `tmux`
+with arguments is passed through unchanged.
+
 **Opening links on WSL.** WSL has no `xdg-open` or `wslview`, so a link clicked
 in Claude Code inside tmux highlights and opens nothing. The script hands it to
 `explorer.exe`:
