@@ -93,6 +93,12 @@ in Claude Code inside tmux highlights and opens nothing. The script hands it to
 ln -sf ~/dotfiles/shell/os/wsl-open.sh ~/.local/bin/xdg-open
 ```
 
+**`protocol` on PATH** (macOS and Linux). `bin/protocol` finds its root from its
+own path, so a plain symlink to it breaks; the wrapper calls it by full path:
+```bash
+ln -sf ~/dotfiles/shell/protocol.sh ~/.local/bin/protocol
+```
+
 **One git-remote-gcrypt call per repository at a time** (macOS and Linux;
 needs `git-remote-gcrypt` and `perl`). gcrypt 1.5 keeps the remote's working
 tree in a single shared ref and deletes it at the end of every fetch and push;
