@@ -159,7 +159,12 @@ with `timeout` 5:
 | `SessionStart`, `SessionEnd` | `clear` (option removed) |
 | `UserPromptSubmit`, `PostToolUse` (`*`), `PostToolUseFailure` (`*`) | `busy`, yellow |
 | `PermissionRequest` (`*`), `PreToolUse` (`AskUserQuestion\|ExitPlanMode`), `Notification` (`permission_prompt\|elicitation_dialog`), `StopFailure` | `ask`, red |
-| `Stop`, `Notification` (`idle_prompt`) | `done`, green |
+| `Stop` | `done`, green |
+| `Notification` (`idle_prompt`) | `idle`: `done` only if the pane is `busy` or `ask`, otherwise nothing |
+
+`idle_prompt` also fires after `/clear` and in a fresh session, so with a plain
+`done` an empty Claude pane turned green a minute after `/clear`; `idle` only
+finishes a turn that was actually running (checked 09.12.2026).
 
 Checked 09.12.2026 on Claude Code 2.1.322, tmux 3.7: hooks added to
 `settings.json` apply to running sessions without restart. Not checked: an

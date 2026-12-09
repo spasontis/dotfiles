@@ -8,6 +8,10 @@
 #   busy   работает (запрос принят, инструмент отработал)
 #   ask    ждёт решения: разрешение, вопрос, выход из плана, сбой хода
 #   done   ход закончен, ждёт следующего запроса
+#   idle   простой ввода (уведомление idle_prompt): done, только если
+#          в панели уже стоит busy или ask. Ловит прерывание по Esc, после
+#          которого Stop не приходит. Пустая сессия (старт, /clear) опции не
+#          имеет и цвета не получает: Claude шлёт idle_prompt и после /clear.
 #   clear  начало сессии, /clear, выход: опция снимается
 # Какое событие какое состояние ставит — в README, раздел про этот хук.
 #
@@ -21,6 +25,10 @@ cat >/dev/null 2>&1
 command -v tmux >/dev/null 2>&1 || exit 0
 case "$1" in
   busy|ask|done) tmux set -p -t "$TMUX_PANE" @claude_state "$1" 2>/dev/null ;;
+  idle)
+    case "$(tmux show -p -v -t "$TMUX_PANE" @claude_state 2>/dev/null)" in
+      busy|ask) tmux set -p -t "$TMUX_PANE" @claude_state done 2>/dev/null ;;
+    esac ;;
   clear) tmux set -p -u -t "$TMUX_PANE" @claude_state 2>/dev/null ;;
 esac
 exit 0
