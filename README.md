@@ -116,7 +116,7 @@ ln -sf ~/dotfiles/shell/git-remote-gcrypt.sh ~/.local/bin/git-remote-gcrypt
 then user@host, path, model; needs `jq`). Inside tmux the topic and context
 move to a header above the pane (`pane-border-format` in `tmux/.tmux.conf`),
 and the status line shrinks to one: branch, user@host, path, model. Colours of
-the tmux status bar and this header come from `tmux/themes/` (green, purple),
+the tmux status bar and this header come from `tmux/themes/` (green, dark-green, purple, indigo),
 chosen by the `source-file` line in `tmux/.tmux.conf`:
 ```bash
 ln -sf ~/dotfiles/claude/statusline-command.sh ~/.claude/statusline-command.sh
@@ -139,6 +139,33 @@ ln -sf ~/dotfiles/claude/vault-guard.sh ~/.claude/vault-guard.sh
 In `~/.claude/settings.json` it is the first hook of `UserPromptSubmit`,
 `SessionStart` and `PreToolUse` (matcher `*`):
 `bash ~/.claude/vault-guard.sh`.
+
+**Claude Code state in tmux window names.** The window name in the tmux
+status bar is coloured by the Claude Code conversations in its panes: red when
+any of them waits for a decision, yellow while one works, green when the turn
+is over and it waits for the next prompt. Claude Code hooks call
+`claude/tmux-state.sh <state>`, which sets the pane option `@claude_state`
+(one `tmux set` per event, the agent does nothing); `window-status-format` in
+`tmux/.tmux.conf` reads it across the window's panes and ignores panes whose
+process is no longer Claude.
+```bash
+ln -sf ~/dotfiles/claude/tmux-state.sh ~/.claude/tmux-state.sh
+```
+Hooks in `~/.claude/settings.json`, each `sh ~/.claude/tmux-state.sh <state>`
+with `timeout` 5:
+
+| Event (matcher) | State |
+|---|---|
+| `SessionStart`, `SessionEnd` | `clear` (option removed) |
+| `UserPromptSubmit`, `PostToolUse` (`*`), `PostToolUseFailure` (`*`) | `busy`, yellow |
+| `PermissionRequest` (`*`), `PreToolUse` (`AskUserQuestion\|ExitPlanMode`), `Notification` (`permission_prompt\|elicitation_dialog`), `StopFailure` | `ask`, red |
+| `Stop`, `Notification` (`idle_prompt`) | `done`, green |
+
+Checked 09.12.2026 on Claude Code 2.1.322, tmux 3.7: hooks added to
+`settings.json` apply to running sessions without restart. Not checked: an
+interrupt by Esc fires no `Stop`, so the window stays yellow until the
+`idle_prompt` notification; after a permission is granted the window stays
+red until the tool finishes (no event for the grant itself).
 
 **Alacritty (macOS/Linux/WSL):**
 ```bash
